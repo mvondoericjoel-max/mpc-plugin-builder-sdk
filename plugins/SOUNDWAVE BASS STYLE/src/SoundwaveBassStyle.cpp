@@ -72,11 +72,11 @@ public:
             addProgram(name, std::move(v));
         };
         program("Init", {});
-        program("Deep Sub", {{kMainWave, 2}, {kSubLevel, 55}, {kCutoff, 520}, {kEnvAmount, 48}, {kDec, 260}, {kSustain, 82}, {kDrive, 30}});
+        program("Deep Sub", {{kMainWave, 2}, {kSubLevel, 55}, {kCutoff, 520}, {kEnvAmount, 48}, {kDecay, 260}, {kSustain, 82}, {kDrive, 30}});
         program("Acid Bass", {{kMainWave, 3}, {kPulseWidth, 28}, {kCutoff, 700}, {kResonance, 72}, {kEnvAmount, 82}, {kFiltDecay, 240}, {kAccent, 70}});
         program("Club Saw", {{kMainWave, 2}, {kSubLevel, 45}, {kDetune, 7}, {kCutoff, 1100}, {kEnvAmount, 55}, {kDrive, 42}, {kPunch, 35}});
         program("Rubber Bass", {{kMainWave, 3}, {kSubLevel, 25}, {kCutoff, 420}, {kResonance, 58}, {kEnvAmount, 90}, {kGlide, 90}, {kDrive, 22}});
-        program("Mono Pluck", {{kMainWave, 2}, {kSubLevel, 20}, {kCutoff, 900}, {kEnvAmount, 95}, {kFiltDecay, 120}, {kDec, 180}, {kSustain, 15}, {kRelease, 80}});
+        program("Mono Pluck", {{kMainWave, 2}, {kSubLevel, 20}, {kCutoff, 900}, {kEnvAmount, 95}, {kFiltDecay, 120}, {kDecay, 180}, {kSustain, 15}, {kRelease, 80}});
         program("Rounded", {{kMainWave, 1}, {kSubLevel, 40}, {kCutoff, 1350}, {kResonance, 18}, {kEnvAmount, 35}, {kSustain, 90}});
     }
 
@@ -196,7 +196,7 @@ private:
             active_ = ampEnv_.isActive();
 
             currentNote_ = glide_.process();
-            float hz = mpc::dsp::midiNoteToHz((int)std::round(currentNote_));
+            float hz = midiToHz(currentNote_);
             float fine = centsToRatio(s_.detune);
             main_.setFrequency(hz * fine);
             sub_.setFrequency(hz * semitonesToRatio(-12.0f * (s_.subOct == 0 ? 2.0f : 1.0f)));
@@ -216,7 +216,7 @@ private:
             filtered = std::tanh(filtered * (1.0f + s_.drive * 4.0f) * punch);
             out[i] += filtered * aenv * velocity_ * accentGain * 0.55f;
 
-            if (ampEnv_.stage() == ADSR::Idle) active_ = false;
+            if (ampEnv_.stage() == ADSR::Stage::Idle) active_ = false;
         }
     }
 
